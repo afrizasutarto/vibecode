@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sagara & Kael Corps - Kalkulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 20px;
+  }
+  .layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* ===== Calculator ===== */
+  .calculator {
+    background: #1f1f2e;
+    border-radius: 20px;
+    padding: 24px;
+    width: 320px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .brand {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .brand-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .brand-subtitle {
+    color: #8a8a9e;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+  .brand-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ff9500, transparent);
+    margin-top: 10px;
+  }
+  .display {
+    background: #0f0f1a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: right;
+    margin-bottom: 16px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .history {
+    color: #8a8a9e;
+    font-size: 14px;
+    min-height: 18px;
+    word-break: break-all;
+  }
+  .current {
+    color: #fff;
+    font-size: 36px;
+    font-weight: 300;
+    word-break: break-all;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button {
+    border: none;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #2d2d44;
+    color: #fff;
+    transition: transform 0.05s, background 0.15s;
+  }
+  button:hover { background: #3a3a55; }
+  button:active { transform: scale(0.95); }
+  .op { background: #ff9500; color: #fff; }
+  .op:hover { background: #ffac33; }
+  .fn { background: #4a4a66; }
+  .fn:hover { background: #5a5a7a; }
+  .equals { background: #34c759; }
+  .equals:hover { background: #4cd964; }
+  .span-2 { grid-column: span 2; }
+
+  /* ===== History Window ===== */
+  .history-panel {
+    background: #1f1f2e;
+    border-radius: 20px;
+    padding: 20px;
+    width: 320px;
+    max-height: 560px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+  }
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #2d2d44;
+  }
+  .history-header h2 {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .clear-history {
+    background: #4a4a66;
+    border: none;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .clear-history:hover { background: #ff3b30; }
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    padding-right: 4px;
+  }
+  .history-list::-webkit-scrollbar { width: 6px; }
+  .history-list::-webkit-scrollbar-track { background: #0f0f1a; border-radius: 3px; }
+  .history-list::-webkit-scrollbar-thumb { background: #4a4a66; border-radius: 3px; }
+  .history-item {
+    background: #0f0f1a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-left: 3px solid #4a4a66;
+  }
+  .history-item.calc { border-left-color: #34c759; }
+  .history-item.action { border-left-color: #ff9500; }
+  .history-item.input { border-left-color: #667eea; }
+  .history-time {
+    color: #8a8a9e;
+    font-size: 11px;
+    font-family: 'Consolas', monospace;
+  }
+  .history-text {
+    color: #fff;
+    font-size: 14px;
+    margin-top: 3px;
+    word-break: break-all;
+  }
+  .history-empty {
+    color: #5a5a7a;
+    text-align: center;
+    padding: 30px 10px;
+    font-size: 13px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <div class="calculator">
+      <div class="brand">
+        <div class="brand-title">Sagara &amp; Kael Corps</div>
+        <div class="brand-subtitle">Calculator</div>
+        <div class="brand-divider"></div>
+      </div>
+      <div class="display">
+        <div class="history" id="history"></div>
+        <div class="current" id="current">0</div>
+      </div>
+      <div class="keys">
+        <button class="fn" data-action="clear">AC</button>
+        <button class="fn" data-action="sign">+/-</button>
+        <button class="fn" data-action="percent">%</button>
+        <button class="op" data-op="/">÷</button>
+
+        <button data-num="7">7</button>
+        <button data-num="8">8</button>
+        <button data-num="9">9</button>
+        <button class="op" data-op="*">×</button>
+
+        <button data-num="4">4</button>
+        <button data-num="5">5</button>
+        <button data-num="6">6</button>
+        <button class="op" data-op="-">−</button>
+
+        <button data-num="1">1</button>
+        <button data-num="2">2</button>
+        <button data-num="3">3</button>
+        <button class="op" data-op="+">+</button>
+
+        <button class="span-2" data-num="0">0</button>
+        <button data-action="dot">.</button>
+        <button class="equals" data-action="equals">=</button>
+      </div>
+    </div>
+
+    <div class="history-panel">
+      <div class="history-header">
+        <h2>📜 Riwayat Aktivitas</h2>
+        <button class="clear-history" id="clearHistoryBtn">Bersihkan</button>
+      </div>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">Belum ada aktivitas. Mulai gunakan kalkulator.</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+  const currentEl = document.getElementById('current');
+  const historyEl = document.getElementById('history');
+  const historyListEl = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+  let current = '0';
+  let previous = null;
+  let operator = null;
+  let justEvaluated = false;
+  let activityLog = [];
+  let numberBuffer = '';
+  let numberBufferTimer = null;
+
+  const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  function isError() { return current === 'Error' || current === 'NaN'; }
+
+  function roundResult(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return n;
+    return Math.round(n * 1e12) / 1e12;
+  }
+
+  function flushNumberBuffer() {
+    if (numberBufferTimer) { clearTimeout(numberBufferTimer); numberBufferTimer = null; }
+    if (numberBuffer) {
+      logActivity(`Input angka: ${numberBuffer}`, 'input');
+      numberBuffer = '';
+    }
+  }
+
+  function timestamp() {
+    const d = new Date();
+    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function logActivity(text, type = 'input') {
+    activityLog.unshift({ time: timestamp(), text, type });
+    if (activityLog.length > 100) activityLog.pop();
+    renderActivity();
+  }
+
+  function renderActivity() {
+    if (activityLog.length === 0) {
+      historyListEl.innerHTML = '<li class="history-empty">Belum ada aktivitas. Mulai gunakan kalkulator.</li>';
+      return;
+    }
+    historyListEl.innerHTML = activityLog.map(item => `
+      <li class="history-item ${item.type}">
+        <div class="history-time">${item.time}</div>
+        <div class="history-text">${item.text}</div>
+      </li>
+    `).join('');
+  }
+
+  function render() {
+    currentEl.textContent = current;
+    if (previous !== null && operator) {
+      historyEl.textContent = `${previous} ${opSymbols[operator]}`;
+    } else {
+      historyEl.textContent = '';
+    }
+  }
+
+  function inputNumber(n) {
+    if (justEvaluated || isError()) { current = '0'; justEvaluated = false; }
+    current = current === '0' ? n : current + n;
+    render();
+  }
+
+  function inputDot() {
+    if (justEvaluated || isError()) { current = '0'; justEvaluated = false; }
+    if (!current.includes('.')) current += '.';
+    render();
+  }
+
+  function clearAll() {
+    flushNumberBuffer();
+    current = '0'; previous = null; operator = null; justEvaluated = false;
+    render();
+    logActivity('Tekan AC (reset kalkulator)', 'action');
+  }
+
+  function backspace() {
+    if (isError()) { clearAll(); return; }
+    if (justEvaluated) { current = '0'; justEvaluated = false; render(); return; }
+    if (current.length <= 1 || (current.length === 2 && current.startsWith('-'))) {
+      current = '0';
+    } else {
+      current = current.slice(0, -1);
+    }
+    render();
+    logActivity('Hapus 1 digit (Backspace)', 'action');
+  }
+
+  function toggleSign() {
+    if (isError()) return;
+    flushNumberBuffer();
+    if (current === '0') {
+      current = '-0';
+    } else if (current === '-0') {
+      current = '0';
+    } else {
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    }
+    render();
+    logActivity(`Ubah tanda → ${current}`, 'action');
+  }
+
+  function percent() {
+    if (isError()) return;
+    flushNumberBuffer();
+    const before = current;
+    const result = parseFloat(current) / 100;
+    current = String(roundResult(result));
+    render();
+    logActivity(`Persen: ${before}% = ${current}`, 'action');
+  }
+
+  function compute(a, b, op) {
+    a = parseFloat(a); b = parseFloat(b);
+    if (!isFinite(a) || !isFinite(b)) return 'Error';
+    let result;
+    switch (op) {
+      case '+': result = a + b; break;
+      case '-': result = a - b; break;
+      case '*': result = a * b; break;
+      case '/': if (b === 0) return 'Error'; result = a / b; break;
+      default: return 'Error';
+    }
+    return roundResult(result);
+  }
+
+  function setOperator(op) {
+    if (isError()) return;
+    flushNumberBuffer();
+    if (operator && previous !== null && !justEvaluated) {
+      const result = compute(previous, current, operator);
+      if (result === 'Error') {
+        current = 'Error'; previous = null; operator = null; justEvaluated = false;
+        render();
+        logActivity('Operasi gagal → Error', 'action');
+        return;
+      }
+      previous = String(result);
+      current = String(result);
+    } else {
+      previous = current;
+    }
+    operator = op;
+    justEvaluated = false;
+    current = '0';
+    historyEl.textContent = `${previous} ${opSymbols[op]}`;
+    currentEl.textContent = previous;
+    logActivity(`Pilih operator: ${previous} ${opSymbols[op]}`, 'input');
+  }
+
+  function equals() {
+    if (operator === null || previous === null) return;
+    if (isError()) return;
+    flushNumberBuffer();
+    const result = compute(previous, current, operator);
+    const expr = `${previous} ${opSymbols[operator]} ${current} = ${result}`;
+    historyEl.textContent = `${previous} ${opSymbols[operator]} ${current} =`;
+    current = String(result);
+    previous = null;
+    operator = null;
+    justEvaluated = true;
+    currentEl.textContent = current;
+    logActivity(expr, 'calc');
+  }
+
+  function logNumberInput(n) {
+    numberBuffer += n;
+    clearTimeout(numberBufferTimer);
+    numberBufferTimer = setTimeout(() => {
+      if (numberBuffer) {
+        logActivity(`Input angka: ${numberBuffer}`, 'input');
+        numberBuffer = '';
+      }
+    }, 600);
+  }
+
+  document.querySelectorAll('button').forEach(btn => {
+    if (btn.id === 'clearHistoryBtn') return;
+    btn.addEventListener('click', () => {
+      if (btn.dataset.num !== undefined) {
+        inputNumber(btn.dataset.num);
+        logNumberInput(btn.dataset.num);
+      }
+      else if (btn.dataset.op) setOperator(btn.dataset.op);
+      else if (btn.dataset.action === 'dot') { inputDot(); logNumberInput('.'); }
+      else if (btn.dataset.action === 'clear') clearAll();
+      else if (btn.dataset.action === 'sign') toggleSign();
+      else if (btn.dataset.action === 'percent') percent();
+      else if (btn.dataset.action === 'equals') equals();
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (/^[0-9]$/.test(e.key)) { inputNumber(e.key); logNumberInput(e.key); }
+    else if (['+','-','*','/'].includes(e.key)) setOperator(e.key);
+    else if (e.key === '.') { inputDot(); logNumberInput('.'); }
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); equals(); }
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === 'Backspace') backspace();
+  });
+
+  clearHistoryBtn.addEventListener('click', () => {
+    activityLog = [];
+    renderActivity();
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import tkinter; print\\('tkinter OK'\\)\")",
+      "Bash(python -c \"import anthropic; print\\('anthropic', anthropic.__version__\\)\")",
+      "Bash(python -m py_compile \"C:\\\\Users\\\\Lenovo\\\\OneDrive\\\\Documents\\\\Claude\\\\project\\\\claude_word.py\")"
+    ]
+  }
+}
